@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Touchless Gesture Kiosk</title>
+  <meta name="description" content="Use a kiosk screen without touching it: hold up fingers to choose, make a fist to go back, pinch to change brightness. Written in Python, running in your browser.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✋</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>✋ Touchless Gesture Kiosk</h1>
+    <p class="lead">Shared touchscreens in clinics, offices and shops are touched by everyone, and are hard to use for some
+      people. This kiosk is controlled <b>without touching</b>: <b>hold up 1 to 5 fingers</b> to choose, <b>make a fist</b>
+      to go back, <b>pinch</b> with the other hand to change the <b>brightness</b>, and show <b>two open hands</b> to call staff.</p>
+    <p class="py">🐍 The gesture logic is Python (NumPy) running right here in your browser with Pyodide.
+      Hands are found by Google's MediaPipe hand model.</p>
+    <p class="privacy">🔒 <b>Privacy:</b> the camera picture is analysed on this device and is never uploaded or saved.</p>
+  </header>
+
+  <div id="loading" class="loading">
+    <div class="spinner"></div>
+    <div>
+      <b id="loadText">Starting Python…</b>
+      <div class="small">First visit downloads about 15 MB (Python and NumPy), plus 8 MB for the hand model when you turn
+        on the camera. Later visits are faster.</div>
+    </div>
+  </div>
+
+  <div id="app" class="app">
+    <section id="kiosk" class="kiosk" aria-live="polite">
+      <div id="dim" class="dim"></div>
+      <div class="k-top">
+        <div id="crumbs" class="crumbs">Welcome</div>
+        <div class="k-bright" title="Screen brightness">☀️ <span id="brightVal">100</span>%</div>
+      </div>
+      <h2 id="kTitle" class="k-title">Welcome</h2>
+      <p id="kText" class="k-text"></p>
+      <div id="tiles" class="tiles"></div>
+      <div class="k-foot">
+        <span><b>☝️ 1 to 5 fingers</b> choose</span>
+        <span><b>✊ Fist</b> back</span>
+        <span><b>🤏 Pinch (other hand)</b> brightness</span>
+        <span><b>🙌 Two open hands</b> call staff</span>
+      </div>
+      <div id="msg" class="msg" hidden>
+        <div class="msg-box">
+          <div id="msgIcon" class="msg-icon">🎫</div>
+          <div id="msgTitle" class="msg-title"></div>
+          <div id="msgText" class="msg-text"></div>
+          <div class="small">Make a fist to close</div>
+        </div>
+      </div>
+      <div id="toast" class="toast" hidden></div>
+      <div class="pip">
+        <canvas id="pipCanvas" width="320" height="240"></canvas>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h3>Camera</h3>
+        <div class="tabs">
+          <button id="tabDemo" class="tab active">🎬 Demo hands</button>
+          <button id="tabCam" class="tab">📷 Use my camera</button>
+        </div>
+        <div class="stage">
+          <canvas id="view" width="640" height="480"></canvas>
+          <div id="caption" class="caption"></div>
+        </div>
+        <div id="handInfo" class="hand-info">
+          <div class="hand" id="hand-Right"><b>Right hand</b> <span class="role">choose</span><div class="val">–</div></div>
+          <div class="hand" id="hand-Left"><b>Left hand</b> <span class="role">brightness</span><div class="val">–</div></div>
+        </div>
+        <p id="camStatus" class="small"></p>
+      </section>
+
+      <section class="card">
+        <h3>Settings</h3>
+        <label class="row-l">Hand that chooses
+          <select id="pointHand">
+            <option value="Right">Right hand (left hand sets brightness)</option>
+            <option value="Left">Left hand (right hand sets brightness)</option>
+          </select>
+        </label>
+        <label class="row-l">Hold time <span id="holdVal">1.0 s</span>
+          <input id="hold" type="range" min="0.5" max="2.5" step="0.1" value="1.0">
+        </label>
+        <div class="row">
+          <button id="fullBtn" class="primary">⛶ Full-screen kiosk</button>
+          <button id="resetBtn" class="secondary">↺ Restart</button>
+        </div>
+        <p class="small">Tickets issued: <b id="tickets">0</b></p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card wide how">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Hand detection:</b> Google's MediaPipe hand model finds up to two hands in each camera frame and gives
+        21 points per hand (wrist, knuckles, finger joints and tips).</li>
+      <li><b>Right and left hand:</b> the Python code works out which hand is which, so each hand has its own job.
+        Left-handed? Swap them in Settings.</li>
+      <li><b>Finger counter:</b> a finger is "up" when its tip is clearly farther from the wrist than its middle joint;
+        the thumb is up when it sticks out from the palm. Counts are smoothed over a few frames, and a gesture must be
+        held (1 second by default) before anything happens, so passing hands don't press buttons.</li>
+      <li><b>Brightness control:</b> with the middle, ring and little finger folded, the gap between thumb and index finger
+        is mapped to brightness with <code>np.interp</code>, just like the GeeksforGeeks project.</li>
+    </ol>
+    <p class="small">The menu is a simple file (<code>kiosk.json</code>) that any shop, clinic or office can edit.
+      <a href="https://github.com/Knarf24/gesture-kiosk" target="_blank" rel="noopener">See the code on GitHub</a>.</p>
+  </section>
+
+  <video id="video" playsinline muted hidden></video>
+  <script src="pyodide/pyodide.js"></script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

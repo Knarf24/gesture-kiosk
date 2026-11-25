@@ -1,0 +1,4 @@
+numpy
+# desktop.py only:
+opencv-python
+mediapipe

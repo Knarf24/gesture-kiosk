@@ -1,0 +1,39 @@
+{
+  "title": "Welcome",
+  "icon": "👋",
+  "text": "Hold up fingers to choose. No need to touch the screen.",
+  "items": [
+    {
+      "title": "Opening hours", "icon": "🕘", "hint": "When we are open",
+      "text": "Monday to Friday: 08:00 to 17:00\nSaturday: 09:00 to 13:00\nSunday and public holidays: closed"
+    },
+    {
+      "title": "Find a room", "icon": "🗺️", "hint": "Directions inside the building",
+      "text": "Choose where you want to go.",
+      "items": [
+        {"title": "Reception", "icon": "🛎️", "text": "Ground floor, straight ahead from the main door."},
+        {"title": "Payments", "icon": "💳", "text": "Ground floor, second door on the left, counters 1 to 4."},
+        {"title": "Meeting rooms", "icon": "🪑", "text": "First floor. Take the lift or the stairs on your right."},
+        {"title": "Toilets", "icon": "🚻", "text": "Ground floor, at the end of the corridor. Accessible toilet next to the lift."},
+        {"title": "Lift", "icon": "🛗", "text": "Behind the reception desk, on the right."}
+      ]
+    },
+    {
+      "title": "Take a ticket", "icon": "🎫", "hint": "Join the queue",
+      "text": "What do you need help with?",
+      "items": [
+        {"title": "Payments", "icon": "💳", "action": "ticket", "prefix": "P", "text": "Please wait for your number at counters 1 to 4."},
+        {"title": "Enquiries", "icon": "❓", "action": "ticket", "prefix": "E", "text": "Please take a seat. Your number will be called."},
+        {"title": "Collections", "icon": "📦", "action": "ticket", "prefix": "C", "text": "Please have your ID ready."}
+      ]
+    },
+    {
+      "title": "Today's events", "icon": "📅", "hint": "What is on today",
+      "text": "10:00  Community meeting, Hall A\n13:00  Free health check, Room 4\n15:30  Computer class for beginners, Room 2"
+    },
+    {
+      "title": "How to use", "icon": "✋", "hint": "Gestures explained",
+      "text": "Right hand: hold up 1 to 5 fingers for a second to choose.\nMake a fist to go back.\nLeft hand: pinch thumb and index finger, then open or close the gap to change brightness.\nShow two open hands to call a member of staff."
+    }
+  ]
+}
