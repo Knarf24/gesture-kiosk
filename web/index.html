@@ -19,12 +19,12 @@
     <p class="privacy">🔒 <b>Privacy:</b> the camera picture is analysed on this device and is never uploaded or saved.</p>
   </header>
 
-  <div id="loading" class="loading">
+  <div id="loading" class="loading slim" role="status">
     <div class="spinner"></div>
     <div>
-      <b id="loadText">Starting Python…</b>
-      <div class="small">First visit downloads about 15 MB (Python and NumPy), plus 8 MB for the hand model when you turn
-        on the camera. Later visits are faster.</div>
+      <b id="loadText">Starting Python in the background…</b>
+      <div class="small">The first visit downloads Python and NumPy once (about 15 MB), plus 8 MB for the hand model when
+        you turn on the camera. After that they are saved on this device.</div>
     </div>
   </div>
 
@@ -115,6 +115,7 @@
 
   <video id="video" playsinline muted hidden></video>
   <script src="pyodide/pyodide.js"></script>
+  <script src="pyfast.js"></script>
   <script type="module" src="main.js"></script>
 </body>
 </html>

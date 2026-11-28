@@ -18,16 +18,17 @@ const pip = $("pipCanvas"), pctx = pip.getContext("2d");
 const video = $("video");
 
 // ---------- start-up: Python + kiosk menu ----------
+// The page is usable while Python starts in the background; the kiosk screen comes alive once it is ready.
 async function startPython() {
-  $("loadText").textContent = "Starting Python…";
-  py = await loadPyodide({ indexURL: new URL("pyodide/", location.href).href });
-  $("loadText").textContent = "Loading NumPy…";
-  await py.loadPackage(["numpy"]);
-  $("loadText").textContent = "Loading the kiosk…";
-  const [code, menu] = await Promise.all([
+  const files = Promise.all([
     fetch("kiosk.py").then((r) => { if (!r.ok) throw new Error("kiosk.py missing"); return r.text(); }),
     fetch("kiosk.json").then((r) => { if (!r.ok) throw new Error("kiosk.json missing"); return r.text(); }),
   ]);
+  py = await loadPyodideFast();
+  $("loadText").textContent = "Loading NumPy…";
+  await py.loadPackage(["numpy"]);
+  $("loadText").textContent = "Loading the kiosk…";
+  const [code, menu] = await files;
   py.FS.writeFile("/home/pyodide/kiosk.py", code);
   py.globals.set("MENU", menu);
   py.runPython("import json, kiosk\nK = kiosk.Kiosk(json.loads(MENU))");
@@ -296,12 +297,17 @@ document.addEventListener("click", () => {
 }, { once: true });
 
 loadSettings();
+document.documentElement.dataset.ui = "ready";
 startPython().then(() => {
   $("loading").hidden = true;
+  document.documentElement.dataset.py = "ready";
+  // Keeps Python saved on this device so the next visit starts without downloading it (see sw.js).
+  if ("serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
   demoStart = performance.now();
   if (params.has("camera")) setTab("camera");
   requestAnimationFrame(frame);
 }).catch((e) => {
+  $("loading").classList.add("error");
   $("loadText").textContent = "Could not start: " + (e.message || e);
   document.querySelector(".spinner").hidden = true;
 });
