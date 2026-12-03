@@ -157,15 +157,19 @@ function drawView(ctx, cv, hands, state, camera) {
     ctx.drawImage(video, 0, 0, W, H);
   } else {
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#1b2433"); g.addColorStop(1, "#0b0f16");
+    g.addColorStop(0, "#0e1a22"); g.addColorStop(1, "#070d12");
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // faint sensor dot grid
+    ctx.fillStyle = "rgba(95,227,242,.14)";
+    const step = Math.round(W / 40);
+    for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) ctx.fillRect(x, y, 1.5, 1.5);
   }
   const bySide = {};
   (state.hands || []).forEach((h) => { bySide[h.side] = h; });
   hands.forEach((hd) => {
     const side = hd.label === "Left" ? "Right" : "Left"; // camera picture is not mirrored
     const info = bySide[side];
-    const color = info && info.role === "pointing" ? "#4dd0e1" : "#ffca28";
+    const color = info && info.role === "pointing" ? "#5fe3f2" : "#ffb547";
     const P = hd.landmarks.map(([x, y]) => [x * W, y * H]);
     ctx.lineWidth = Math.max(2, W / 160); ctx.strokeStyle = color; ctx.lineCap = "round";
     BONES.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(...P[a]); ctx.lineTo(...P[b]); ctx.stroke(); });
@@ -173,18 +177,20 @@ function drawView(ctx, cv, hands, state, camera) {
       const tip = TIPS.indexOf(i);
       const up = info && tip >= 0 && info.up[tip];
       ctx.beginPath(); ctx.arc(p[0], p[1], tip >= 0 ? W / 70 : W / 130, 0, Math.PI * 2);
-      ctx.fillStyle = up ? "#66bb6a" : (tip >= 0 ? "#e0e0e0" : color); ctx.fill();
+      ctx.shadowColor = color; ctx.shadowBlur = up ? W / 40 : 0;
+      ctx.fillStyle = up ? "#ffffff" : (tip >= 0 ? "rgba(219,231,238,.55)" : color); ctx.fill();
+      ctx.shadowBlur = 0;
     });
     if (info && info.role === "brightness" && state.bright_active) {
-      ctx.setLineDash([6, 6]); ctx.strokeStyle = "#ffca28"; ctx.lineWidth = 3;
+      ctx.setLineDash([6, 6]); ctx.strokeStyle = "#ffb547"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(...P[4]); ctx.lineTo(...P[8]); ctx.stroke(); ctx.setLineDash([]);
     }
     if (info) {
       // label, drawn un-mirrored
       const x = W - P[0][0], y = P[0][1] + W / 25;
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.font = `bold ${Math.round(W / 26)}px system-ui, sans-serif`; ctx.textAlign = "center";
-      ctx.fillStyle = "rgba(0,0,0,.6)";
+      ctx.font = `700 ${Math.round(W / 26)}px "Chakra Petch", system-ui, sans-serif`; ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(5,10,15,.75)";
       const label = `${side}: ${info.role === "pointing" ? info.fingers + " finger" + (info.fingers === 1 ? "" : "s") : "brightness"}`;
       const tw = ctx.measureText(label).width;
       ctx.fillRect(x - tw / 2 - 6, y - W / 26, tw + 12, W / 20);
@@ -211,7 +217,7 @@ function render(s) {
       const d = document.createElement("div");
       d.className = "tile"; d.id = "tile-" + it.n;
       d.innerHTML = `<div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" class="bg"/><circle cx="18" cy="18" r="16" class="fg"/></svg><span class="num"></span></div>
-        <div class="t-icon"></div><div class="t-title"></div><div class="t-hint"></div>`;
+        <div class="t-hand">${handSVG(it.n)}</div><div class="t-icon"></div><div class="t-title"></div><div class="t-hint"></div>`;
       d.querySelector(".num").textContent = it.n;
       d.querySelector(".t-icon").textContent = it.icon;
       d.querySelector(".t-title").textContent = it.title;
@@ -222,7 +228,7 @@ function render(s) {
       const b = document.createElement("div");
       b.className = "tile back"; b.id = "tile-back";
       b.innerHTML = `<div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" class="bg"/><circle cx="18" cy="18" r="16" class="fg"/></svg><span class="num">✊</span></div>
-        <div class="t-icon">↩️</div><div class="t-title">Back</div><div class="t-hint">Make a fist</div>`;
+        <div class="t-hand">${handSVG(0)}</div><div class="t-icon">↩️</div><div class="t-title">Back</div><div class="t-hint">Make a fist</div>`;
       tiles.appendChild(b);
     }
   }
@@ -265,6 +271,23 @@ function render(s) {
       s.bright_active ? `pinch → ${Math.round(b)}%` : `${h.fingers} up (fold 3 fingers to pinch)`;
   });
   lastState = s;
+}
+
+// A small outline hand that shows how many fingers to hold up (0 = a fist, for "back").
+// Fingers fill in the same order the kiosk counts them: index, middle, ring, little finger, then thumb.
+function handSVG(n) {
+  const F = [[19, 8], [28, 3], [37, 7], [46, 15]]; // finger x, top when raised
+  let s = '<svg viewBox="0 0 64 72" aria-hidden="true">';
+  F.forEach(([x, top], i) => {
+    const up = n >= i + 1;
+    const y = up ? top : 26, h = up ? 40 - top : 12;
+    s += `<rect class="hg-f ${up ? "up" : "down"}" x="${x - 4}" y="${y}" width="8.5" height="${h}" rx="4.25"/>`;
+    if (up) s += `<circle class="hg-tip" cx="${x + 0.25}" cy="${top + 3}" r="3"/>`;
+  });
+  s += n >= 5
+    ? '<rect class="hg-f up" x="12" y="28" width="8.5" height="28" rx="4.25" transform="rotate(-38 16 56)"/>'
+    : '<rect class="hg-f down" x="10" y="44" width="16" height="9" rx="4.5"/>';
+  return s + '<rect class="hg-palm" x="14" y="30" width="38" height="34" rx="12"/></svg>';
 }
 
 function fingersText(n) { return n === 1 ? "Hold up 1 finger" : `Hold up ${n} fingers`; }
