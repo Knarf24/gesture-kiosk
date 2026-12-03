@@ -110,3 +110,92 @@ button.secondary { background: var(--card); color: var(--text); }
 .loading.slim .small { display: none; }
 .loading.slim .spinner { width: 16px; height: 16px; border-width: 2px; }
 .loading.slim.error, .loading.slim.failed { border-radius: 12px; }
+
+/* ================= Sensor Field look =================
+   The kiosk as its camera sees the room: night glass, a dot grid like a depth sensor,
+   viewfinder corners, outline hands with glowing fingertips. Ice cyan = the choosing hand,
+   amber = brightness and "back". Fonts are saved in web/fonts (SIL Open Font License). */
+@font-face { font-family: "Chakra Petch"; src: url(fonts/chakra-petch-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url(fonts/chakra-petch-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url(fonts/barlow-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url(fonts/barlow-latin-600-normal.woff2) format("woff2"); font-weight: 600 700; font-display: swap; }
+:root, :root:not(x) { color-scheme: dark;
+  --bg: #0a0f14; --card: #0f171e; --text: #dbe7ee; --muted: #8299a7; --line: #1f2f3a;
+  --accent: #5fe3f2; --ok: #157a86; --amber: #ffb547; --k-accent: #5fe3f2; }
+body { font-family: "Barlow", system-ui, sans-serif; background-color: var(--bg);
+  background-image: radial-gradient(rgba(95,227,242,.16) 1px, transparent 1.4px); background-size: 14px 14px; }
+h1, h2, h3, .k-title, .t-title, .num, .tab, button, .msg-title, .eyebrow, .k-top, .k-foot, .k-stand { font-family: "Chakra Petch", system-ui, sans-serif; }
+.eyebrow { margin: 8px 0 0; color: var(--amber); font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; }
+.led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--amber);
+  box-shadow: 0 0 10px var(--amber); vertical-align: middle; margin-right: 4px; animation: led 2.4s ease-in-out infinite; }
+@keyframes led { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .led { animation: none; } }
+header h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+.lead b { color: var(--accent); font-weight: 600; }
+a { color: var(--accent); }
+code { color: var(--amber); }
+
+/* viewfinder corners on panels and around the kiosk screen */
+.card { background: rgba(15,23,30,.88); border-radius: 4px; position: relative; }
+.card::before, .k-frame::before { content: ""; position: absolute; inset: -1px; pointer-events: none;
+  --c: var(--accent);
+  background: linear-gradient(var(--c), var(--c)) 0 0/16px 2px, linear-gradient(var(--c), var(--c)) 0 0/2px 16px,
+    linear-gradient(var(--c), var(--c)) 100% 0/16px 2px, linear-gradient(var(--c), var(--c)) 100% 0/2px 16px,
+    linear-gradient(var(--c), var(--c)) 0 100%/16px 2px, linear-gradient(var(--c), var(--c)) 0 100%/2px 16px,
+    linear-gradient(var(--c), var(--c)) 100% 100%/16px 2px, linear-gradient(var(--c), var(--c)) 100% 100%/2px 16px;
+  background-repeat: no-repeat; }
+.k-frame { position: relative; padding: 10px; }
+.kiosk { border-radius: 2px; border: 1px solid var(--line); background-color: #0a141b;
+  background-image: linear-gradient(rgba(95,227,242,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(95,227,242,.05) 1px, transparent 1px);
+  background-size: 32px 32px; }
+.kiosk:fullscreen { border: 0; }
+.k-top { text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; color: var(--muted); opacity: 1; }
+.k-bright { background: transparent; border: 1px solid var(--amber); color: var(--amber); border-radius: 2px; }
+.k-bright.active { background: var(--amber); color: #111; }
+.k-title { text-transform: uppercase; letter-spacing: .03em; }
+
+/* option tiles: an outline hand shows how many fingers to hold up */
+.tile { background: rgba(95,227,242,.04); color: var(--text); border: 1px solid rgba(95,227,242,.35); border-radius: 3px; box-shadow: none; }
+.tile.back { background: rgba(255,181,71,.05); border-color: rgba(255,181,71,.45); color: var(--text); }
+.tile.holding { outline: none; background: rgba(95,227,242,.14); border-color: var(--accent); box-shadow: 0 0 24px rgba(95,227,242,.35); }
+.tile.back.holding { border-color: var(--amber); background: rgba(255,181,71,.14); box-shadow: 0 0 24px rgba(255,181,71,.3); }
+.ring { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; margin: 0; }
+.ring .bg, .tile.back .ring .bg { stroke: rgba(95,227,242,.18); }
+.tile.back .ring .fg { stroke: var(--amber); }
+.num { font-size: .9rem; color: var(--accent); }
+.tile.back .num { color: var(--amber); font-size: .8rem; }
+.t-hand { width: 62px; height: 70px; margin: 2px auto 4px; }
+.t-hand svg { width: 100%; height: 100%; overflow: visible; }
+.hg-f, .hg-palm { fill: none; stroke: rgba(95,227,242,.55); stroke-width: 1.6; stroke-dasharray: 3 3; }
+.hg-f.up { stroke: var(--accent); stroke-dasharray: none; }
+.hg-tip { fill: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); }
+.tile.back .hg-f, .tile.back .hg-palm { stroke: var(--amber); }
+.t-icon { position: absolute; top: 6px; left: 8px; font-size: 1rem; line-height: 1; opacity: .8; }
+.t-title { text-transform: uppercase; letter-spacing: .05em; font-size: .98rem; }
+.t-hint { color: var(--muted); opacity: 1; }
+.kiosk:fullscreen .t-hand { width: 7vw; height: 8vw; }
+.kiosk:fullscreen .t-icon { font-size: 1.6vw; }
+.kiosk:fullscreen .ring { width: 3vw; height: 3vw; }
+.k-foot { text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; color: var(--muted); opacity: 1; }
+.k-foot b { color: var(--accent); }
+.msg { background: rgba(5,10,15,.8); }
+.msg-box { background: #0f171e; color: var(--text); border: 1px solid var(--accent); border-radius: 3px; box-shadow: 0 0 40px rgba(95,227,242,.2); }
+.msg-title { text-transform: uppercase; letter-spacing: .04em; color: var(--accent); }
+.toast { background: var(--ok); border-radius: 2px; font-family: "Chakra Petch", system-ui, sans-serif; letter-spacing: .04em; }
+.pip { border-color: var(--accent) !important; border-radius: 2px !important; }
+.k-stand { display: flex; align-items: center; gap: 8px; margin-top: 10px; text-transform: uppercase;
+  font-size: .72rem; letter-spacing: .12em; color: var(--muted); }
+
+/* side panel */
+.tab { border-radius: 2px; text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; }
+.tab.active, button.primary { background: transparent; color: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 12px rgba(95,227,242,.25); }
+button { border-radius: 2px; }
+button.secondary { background: transparent; color: var(--text); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+select { background: #0a141b; color: var(--text); border: 1px solid var(--line); border-radius: 2px; }
+input[type="range"] { accent-color: var(--accent); }
+.stage { border-radius: 2px; border: 1px solid var(--line); }
+.hand { border-radius: 2px; }
+.hand.seen { border-color: var(--accent); background: rgba(95,227,242,.06); }
+.loading, .loading.slim { border-radius: 3px; background: var(--card); }
+.spinner { border-top-color: var(--accent); }

@@ -3,14 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0f14">
   <title>Touchless Gesture Kiosk</title>
   <meta name="description" content="Use a kiosk screen without touching it: hold up fingers to choose, make a fist to go back, pinch to change brightness. Written in Python, running in your browser.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✋</text></svg>">
+  <link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <h1>✋ Touchless Gesture Kiosk</h1>
+    <p class="eyebrow"><span class="led"></span> Hands-free · camera sensor</p>
+    <h1>Touchless Gesture Kiosk</h1>
     <p class="lead">Shared touchscreens in clinics, offices and shops are touched by everyone, and are hard to use for some
       people. This kiosk is controlled <b>without touching</b>: <b>hold up 1 to 5 fingers</b> to choose, <b>make a fist</b>
       to go back, <b>pinch</b> with the other hand to change the <b>brightness</b>, and show <b>two open hands</b> to call staff.</p>
@@ -29,6 +33,7 @@
   </div>
 
   <div id="app" class="app">
+    <div class="k-frame">
     <section id="kiosk" class="kiosk" aria-live="polite">
       <div id="dim" class="dim"></div>
       <div class="k-top">
@@ -57,6 +62,8 @@
         <canvas id="pipCanvas" width="320" height="240"></canvas>
       </div>
     </section>
+      <div class="k-stand"><span class="led"></span> Hands-free zone · hold your hand up to the camera</div>
+    </div>
 
     <aside class="side">
       <section class="card">
