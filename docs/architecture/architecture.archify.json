@@ -1,0 +1,41 @@
+{
+  "schema_version": 1, "diagram_type": "architecture",
+  "meta": { "title": "Touchless Gesture Kiosk: how it works", "output": "gesture-kiosk.html", "quality_profile": "showcase", "locale": "en", "feedback_links": false,
+    "repository": { "url": "https://github.com/knarf24/gesture-kiosk", "provider": "github", "link_mode": "web", "revision": "5a459be4732106c08df01da16cdbd8073123be69" } },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "cam", "type": "external", "label": "Webcam", "sublabel": "or built-in demo hands",
+      "sources": [ { "path": "web/main.js", "line": 77, "end_line": 92, "label": "startCamera" }, { "path": "web/demo.js", "line": 1, "end_line": 3 } ] },
+    { "id": "mp", "type": "frontend", "label": "MediaPipe hand model", "sublabel": "21 points per hand, up to 2 hands",
+      "explanation": "Bundled with the site (vision/ and models/hand_landmarker.task), so nothing loads from other sites. Falls back from GPU to CPU.",
+      "sources": [ { "path": "web/main.js", "line": 59, "end_line": 75, "label": "loadLandmarker" }, { "path": "models" } ] },
+    { "id": "page", "type": "frontend", "label": "Kiosk page", "sublabel": "main.js",
+      "explanation": "Each frame it sends the hand points to Python, then draws the hands and the menu screen it gets back.",
+      "sources": [ { "path": "web/main.js", "line": 22, "end_line": 38, "label": "startPython" }, { "path": "web/main.js", "line": 115, "end_line": 145, "label": "frame" } ] },
+    { "id": "brain", "type": "backend", "label": "kiosk.py", "sublabel": "Python + NumPy in Pyodide",
+      "explanation": "Fixes left/right, counts raised fingers, needs a gesture held for 1 second, turns the thumb-index gap into brightness with np.interp, and moves through the menu.",
+      "sources": [ { "path": "kiosk.py", "line": 1, "end_line": 16 }, { "path": "kiosk.py", "line": 58, "end_line": 94 }, { "path": "kiosk.py", "line": 173, "end_line": 180, "label": "Kiosk.process" } ] },
+    { "id": "menu", "type": "database", "label": "kiosk.json", "sublabel": "menu, sub-menus, tickets",
+      "sources": [ { "path": "kiosk.json", "line": 1, "end_line": 39 } ] },
+    { "id": "desk", "type": "backend", "label": "desktop.py", "sublabel": "OpenCV + MediaPipe Python",
+      "explanation": "Runs the same kiosk.py on a computer with a webcam; can also change the real screen brightness.",
+      "sources": [ { "path": "desktop.py", "line": 29, "end_line": 46 }, { "path": "desktop.py", "line": 100, "end_line": 110, "label": "main" } ] },
+    { "id": "cache", "type": "database", "label": "On-device cache", "sublabel": "sw.js + pyfast.js",
+      "sources": [ { "path": "web/sw.js", "line": 1, "end_line": 10 }, { "path": "web/pyfast.js", "line": 1, "end_line": 6 } ] },
+    { "id": "site", "type": "cloud", "label": "GitHub Pages", "sublabel": "built by Actions",
+      "sources": [ { "path": "build_site.sh", "line": 1, "end_line": 13 } ] }
+  ],
+  "boundaries": [ { "kind": "region", "label": "Runs in the browser; the camera picture is never uploaded", "wraps": ["mp", "page", "brain", "cache"] } ],
+  "connections": [
+    { "id": "video", "from": "cam", "to": "mp", "label": "video frames", "variant": "emphasis" },
+    { "id": "pts", "from": "mp", "to": "page", "label": "hand points", "variant": "emphasis" },
+    { "id": "proc", "from": "page", "to": "brain", "label": "process()", "variant": "emphasis" },
+    { "id": "m", "from": "menu", "to": "brain", "label": "loaded at start" },
+    { "id": "serve", "from": "site", "to": "page", "label": "serves" },
+    { "id": "keep", "from": "page", "to": "cache", "label": "registers" },
+    { "id": "same", "from": "desk", "to": "brain", "label": "same code", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Gestures", "items": ["1 to 5 fingers held 1 s: choose", "Fist: back", "Pinch with the other hand: brightness", "Two open hands: call staff"] }
+  ]
+}
