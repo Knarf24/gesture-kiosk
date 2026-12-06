@@ -65,6 +65,7 @@ python desktop.py --screen   # also changes the real screen brightness (pip inst
 |---|---|
 | `kiosk.py` | The Python brain: left/right hands, finger counting, hold-to-press, brightness, menu |
 | `kiosk.json` | The kiosk's menu |
+| `tests/test_kiosk.py` | Offline tests with the demo hands: finger counting, hold-to-press, brightness, menu (`python tests/test_kiosk.py`) |
 | `desktop.py` | Desktop version with OpenCV and the MediaPipe Python package |
 | `web/` | The web page; Pyodide and MediaPipe are included so nothing loads from other sites |
 | `models/hand_landmarker.task` | MediaPipe hand model (Apache 2.0) |
