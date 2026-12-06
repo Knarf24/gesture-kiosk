@@ -34,6 +34,17 @@ Built by combining three GeeksforGeeks Python projects:
 5. **Brightness:** with middle, ring and little finger folded, the thumb-index gap (divided by hand size, so distance
    to the camera doesn't matter) sets the kiosk's brightness.
 
+## How it fits together
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/architecture-dark.svg">
+  <img src="docs/architecture/architecture-light.svg" alt="Architecture diagram of the Touchless Gesture Kiosk: webcam frames (or demo hands) go to the bundled MediaPipe hand model; the page sends the hand points to kiosk.py, which counts fingers, handles hold-to-press and brightness, and walks the menu from kiosk.json; desktop.py runs the same Python on a computer." width="640">
+</picture>
+
+MediaPipe turns each camera frame into hand points, and the page hands them to `kiosk.py` every frame. The Python decides what was pressed and sends back the screen to draw. Everything runs in the browser, so the camera picture is never uploaded.
+Every box is linked to the code it describes in the [interactive version](https://frank-ncube-portfolio.vercel.app/architecture/gesture-kiosk.html).
+The diagram was made with [Archify](https://github.com/tt-a1i/archify) from `docs/architecture/architecture.archify.json`, checked against commit `5a459be`.
+
 ## Make it your own
 
 The menu is `kiosk.json`: titles, icons, text, sub-menus (up to 5 options each) and queue tickets
