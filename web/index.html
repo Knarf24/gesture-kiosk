@@ -114,8 +114,10 @@
         the thumb is up when it sticks out from the palm. Counts are smoothed over a few frames, and a gesture must be
         held (1 second by default) before anything happens, so passing hands don't press buttons.</li>
       <li><b>Brightness control:</b> with the middle, ring and little finger folded, the gap between thumb and index finger
-        is mapped to brightness with <code>np.interp</code>, just like the GeeksforGeeks project.</li>
+        is mapped to brightness with <code>np.interp</code>.</li>
     </ol>
+    <h3>Tools used</h3>
+    <p>Python (running in the browser with Pyodide), NumPy, MediaPipe for hand tracking, JavaScript, and OpenCV for the desktop version.</p>
     <p class="small">The menu is a simple file (<code>kiosk.json</code>) that any shop, clinic or office can edit.
       <a href="https://github.com/Knarf24/gesture-kiosk" target="_blank" rel="noopener">See the code on GitHub</a>.</p>
   </section>

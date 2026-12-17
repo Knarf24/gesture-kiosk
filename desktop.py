@@ -110,7 +110,7 @@ def main():
         kiosk = Kiosk(json.load(f))
     sbc = None
     if args.screen:
-        import screen_brightness_control as sbc  # the library used in the GeeksforGeeks project
+        import screen_brightness_control as sbc
     cap = cv2.VideoCapture(args.video if args.video else args.camera)
     landmarker = make_landmarker()
     fps = cap.get(cv2.CAP_PROP_FPS) or 30

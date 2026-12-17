@@ -3,14 +3,13 @@
 A hand-landmark model (MediaPipe Hands) gives 21 points per hand. This module turns
 those points into kiosk actions:
 
-* Right / left hand detection: which hand is which (the GeeksforGeeks "Right and Left
-  Hand Detection" project), so each hand can have its own job.
-* Finger counter: how many fingers each hand holds up (the "Finger Counter" project).
+* Right / left hand detection: which hand is which so each hand can have its own job.
+* Finger counter: how many fingers each hand holds up.
   Holding up 1 to 5 fingers on the pointing hand for a moment picks that option on screen.
   A fist held for a moment goes back. Two open hands call a member of staff.
 * Brightness control: the distance between thumb and index finger on the other hand
-  sets the screen brightness (the "Brightness Control With Hand Detection" project),
-  mapped with np.interp just like the original.
+  sets the screen brightness,
+  mapped with np.interp.
 
 The same file runs in the browser (Pyodide) and on a desktop (desktop.py).
 """
@@ -210,7 +209,7 @@ class Kiosk:
             up = seen[other_side]["up"]
             if not any(up[2:]):
                 ratio = pinch_ratio(seen[other_side]["points"])
-                # Same idea as the GeeksforGeeks project: np.interp maps finger gap to brightness.
+                # np.interp maps finger gap to brightness.
                 target = float(np.interp(ratio, [0.15, 1.1], [BRIGHT_MIN, BRIGHT_MAX]))
                 self.brightness = 0.7 * self.brightness + 0.3 * target
                 bright_active = True

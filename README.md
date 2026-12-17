@@ -15,13 +15,9 @@ It is hosted free on GitHub Pages.
 
 > 🔒 **Privacy:** the camera picture is analysed on the device and is never uploaded or saved.
 
-Built by combining three GeeksforGeeks Python projects:
+## Tools used
 
-| GeeksforGeeks project | What it does here |
-|---|---|
-| [Right and Left Hand Detection](https://www.geeksforgeeks.org/python/right-and-left-hand-detection-using-python/) | Tells the two hands apart, so one hand chooses and the other sets brightness (swappable for left-handed people) |
-| [Finger Counter](https://www.geeksforgeeks.org/computer-vision/creating-a-finger-counter-using-computer-vision-and-opencv-in-python/) | Counts raised fingers; 1 to 5 picks that option, 0 (a fist) goes back, 5 + 5 calls staff |
-| [Brightness Control With Hand Detection](https://www.geeksforgeeks.org/python/brightness-control-with-hand-detection-using-opencv-in-python/) | Thumb-to-index gap mapped to brightness with `np.interp`, like the original |
+Python (running in the browser with Pyodide), NumPy, MediaPipe for hand tracking, JavaScript, and OpenCV for the desktop version.
 
 ## How it works
 
