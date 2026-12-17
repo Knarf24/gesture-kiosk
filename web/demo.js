@@ -99,16 +99,16 @@ export function captionAt(t) {
 }
 
 // Hands for time t (seconds), in normalised picture coordinates like the real model gives,
-// for a camera that is NOT mirrored. MediaPipe names hands as if the picture were mirrored,
-// so the person's right hand is labelled "Left" here, exactly as the real model would.
+// for a camera that is NOT mirrored. MediaPipe names the real hand,
+// so the person's right hand is labelled "Right" here, exactly as the real model would.
 export function demoHands(t) {
   const out = [];
   const sway = (k) => 0.012 * Math.sin(t * 1.7 + k) ;
   const R = poseAt(t, "R"), L = poseAt(t, "L");
   // Person faces the camera: their right hand appears on the left of the picture,
   // palm towards the camera, thumb pointing to the middle.
-  if (R) out.push({ label: "Left", score: 0.97, landmarks: place(handShape(R), 0.30 + sway(0), 0.86 + sway(1), 0.30, false) });
-  if (L) out.push({ label: "Right", score: 0.97, landmarks: place(handShape(L), 0.70 + sway(2), 0.86 + sway(3), 0.30, true) });
+  if (R) out.push({ label: "Right", score: 0.97, landmarks: place(handShape(R), 0.30 + sway(0), 0.86 + sway(1), 0.30, false) });
+  if (L) out.push({ label: "Left", score: 0.97, landmarks: place(handShape(L), 0.70 + sway(2), 0.86 + sway(3), 0.30, true) });
   return out;
 }
 

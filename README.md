@@ -22,7 +22,8 @@ Python (running in the browser with Pyodide), NumPy, MediaPipe for hand tracking
 ## How it works
 
 1. **Hand landmarks:** MediaPipe finds up to two hands per frame, 21 points each.
-2. **Left or right:** MediaPipe names hands as if the picture were a mirror; `kiosk.py` corrects this for a normal camera.
+2. **Left or right:** MediaPipe names each hand from the normal (un-mirrored) camera
+   picture; the preview is mirrored only for display.
 3. **Finger counter:** a finger is up when its tip is clearly farther from the wrist than its middle joint (works even when
    the hand is tilted); the thumb is up when it sticks out from the palm. Counts are smoothed over 5 frames.
 4. **Hold to press:** a gesture must be held for 1 second (adjustable) and then released before the next press,

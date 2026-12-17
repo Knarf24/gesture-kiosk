@@ -69,11 +69,11 @@ def place(P, cx, cy, scale, flip):
 
 def right_hand(pose, pinch=0.0):
     """The person's right hand, as the real model labels it for a normal (un-mirrored) camera."""
-    return {"label": "Left", "score": 0.97, "landmarks": place(hand_shape(POSES[pose], pinch), 0.30, 0.86, 0.30, False)}
+    return {"label": "Right", "score": 0.97, "landmarks": place(hand_shape(POSES[pose], pinch), 0.30, 0.86, 0.30, False)}
 
 
 def left_hand(pose, pinch=0.0):
-    return {"label": "Right", "score": 0.97, "landmarks": place(hand_shape(POSES[pose], pinch), 0.70, 0.86, 0.30, True)}
+    return {"label": "Left", "score": 0.97, "landmarks": place(hand_shape(POSES[pose], pinch), 0.70, 0.86, 0.30, True)}
 
 
 def points(h):
@@ -126,9 +126,9 @@ def test_pinch_ratio_shrinks_as_the_gap_closes():
 
 
 def test_real_side_swaps_only_for_a_normal_camera():
-    assert kiosk.real_side("Left", mirrored=False) == "Right"
-    assert kiosk.real_side("right", mirrored=False) == "Left"
-    assert kiosk.real_side("Left", mirrored=True) == "Left"
+    assert kiosk.real_side("Left", mirrored=False) == "Left"
+    assert kiosk.real_side("right", mirrored=False) == "Right"
+    assert kiosk.real_side("Left", mirrored=True) == "Right"
     assert kiosk.real_side(None, mirrored=False) == ""
 
 

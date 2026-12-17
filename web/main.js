@@ -167,7 +167,7 @@ function drawView(ctx, cv, hands, state, camera) {
   const bySide = {};
   (state.hands || []).forEach((h) => { bySide[h.side] = h; });
   hands.forEach((hd) => {
-    const side = hd.label === "Left" ? "Right" : "Left"; // camera picture is not mirrored
+    const side = hd.label; // the model gets the un-mirrored camera picture, so this is the real hand
     const info = bySide[side];
     const color = info && info.role === "pointing" ? "#5fe3f2" : "#ffb547";
     const P = hd.landmarks.map(([x, y]) => [x * W, y * H]);

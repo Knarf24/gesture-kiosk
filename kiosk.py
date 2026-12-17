@@ -84,12 +84,12 @@ def pinch_ratio(p):
 
 
 def real_side(label, mirrored):
-    """MediaPipe names hands as if the picture were a mirror (selfie view).
-    For a normal, un-mirrored camera picture the names must be swapped."""
+    """The hand model names the person's real hand for a normal, un-mirrored camera picture.
+    Only a mirrored picture needs the names swapped."""
     label = (label or "").capitalize()
     if mirrored:
-        return label
-    return {"Left": "Right", "Right": "Left"}.get(label, label)
+        return {"Left": "Right", "Right": "Left"}.get(label, label)
+    return label
 
 
 class Kiosk:
